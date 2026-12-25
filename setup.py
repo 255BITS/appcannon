@@ -11,8 +11,8 @@ setup(
     url="https://github.com/255BITS/appcannon",
     packages=find_packages(),
     install_requires=[
-        "openai>=1.0.0",
-        "anthropic>=0.6.0",
+        "openai>=1.55.3",
+        "anthropic>=0.40.0",
         "ai-agent-toolbox>=0.2.0",
         "PyYAML>=6",
     ],

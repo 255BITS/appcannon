@@ -35,7 +35,7 @@ def parse_args():
     parser.add_argument('-f', '--frontend', dest='frontend', type=str, default="htmx with tailwind.css", help='The frontend framework to use')
     parser.add_argument('-b', '--backend', dest='backend', type=str, default="flask/python3", help='Backend to use')
     parser.add_argument('-d', '--database', dest='database', type=str, default="sqlite", help='Database to use')
-    parser.add_argument('-m', '--model', dest='model', type=str, default="claude-3-5-sonnet-20241022", help='AI model to use')
+    parser.add_argument('-m', '--model', dest='model', type=str, default="claude-sonnet-5-6", help='AI model to use')
     parser.add_argument('-g', '--git', dest='git', type=str, default="git@github.com:your-username/your-projectname.git", help='The target git repo')
     parser.add_argument('-l', '--log', dest='log_file', type=str, default=None, help='Path to the generation log file')
     return parser.parse_args()
@@ -65,7 +65,7 @@ def query_llm_with_retry(*args, max_retries=5, **kwargs):
                 print(f"All {max_retries} attempts failed. Last error: {e}")
                 raise
 
-def query_llm(system, user, model="claude-3-opus-20240229"):
+def query_llm(system, user, model="claude-opus-5-6"):
     """
     Queries the specified LLM model with the given system and user prompts.
     Returns raw response text.
@@ -75,20 +75,23 @@ def query_llm(system, user, model="claude-3-opus-20240229"):
         messages = [{"role": "user", "content": user}]
         response = client.messages.create(
             model=model,
-            max_tokens=8192,
+            max_tokens=16000,
             messages=messages,
             system=system
         )
-        return response.content[0].text
+        text = "".join(block.text for block in response.content if block.type == "text")
+        if not text:
+            raise LLMResponseInvalid(f"{model} returned no text (stop reason: {response.stop_reason})")
+        return text
     elif model.startswith("gpt-"):
         messages = [
             {"role": "system", "content": system},
             {"role": "user", "content": user}
         ]
-        response = openai.ChatCompletion.create(
+        response = openai.OpenAI().chat.completions.create(
             model=model,
             messages=messages,
-            max_tokens=4096,
+            max_completion_tokens=4096,
         )
         return response.choices[0].message.content
     else:

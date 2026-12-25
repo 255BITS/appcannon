@@ -10,7 +10,7 @@ AppCannon is a powerful tool that generates full-stack web applications from a s
 - 📊 Integrates with all databases
 - 📝 Creates a comprehensive README.md file for the generated app
 - 🗂️ Organizes the generated code into a clean project structure
-- ⚙️  Supports multiple models including claude-3-5-sonnet-2024-0620 and gpt-4o
+- ⚙️  Supports multiple models including claude-sonnet-5-6 and gpt-4o
 
 ## Installation
 
